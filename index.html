@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAULTED — Your Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #0f1410;
+      --ink: #e8ede6;
+      --rust: #c9a83c;
+      --gold: #e0c55a;
+      --muted: #6b7d68;
+      --surface: #162018;
+      --border: #243328;
+      --card-bg: #131a14;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 20, 16, 0.92);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 3rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .logo span { color: var(--rust); }
+
+    nav { display: flex; align-items: center; gap: 2rem; }
+
+    nav a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--ink); }
+
+    /* ─── AUTH BUTTON ─── */
+    #auth-area { display: flex; align-items: center; gap: 1rem; }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+    .user-chip img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.4rem;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--ink); color: var(--cream); }
+    .btn-primary { background: var(--rust); border-color: var(--rust); color: #0f1410; }
+    .btn-primary:hover { background: var(--gold); border-color: var(--gold); color: #0f1410; }
+    .btn-sm { padding: 0.4rem 1rem; font-size: 0.68rem; }
+
+    /* ─── HERO ─── */
+    #hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 70vh;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-text {
+      padding: 5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 5vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 400px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-visual {
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.5;
+    }
+
+    .hero-circle {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #1e4d2b, #c9a83c, #1e4d2b);
+      opacity: 0.15;
+      position: absolute;
+    }
+
+    .hero-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 6rem;
+      font-weight: 900;
+      color: var(--ink);
+      opacity: 0.06;
+      position: absolute;
+      letter-spacing: -0.05em;
+      user-select: none;
+    }
+
+    /* ─── LOGIN GATE ─── */
+    #login-gate {
+      text-align: center;
+      padding: 5rem 2rem;
+      display: none;
+    }
+    #login-gate.visible { display: block; }
+
+    .gate-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .gate-sub {
+      color: var(--muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    /* ─── STORE SECTION ─── */
+    #store {
+      padding: 4rem 3rem;
+      display: none;
+    }
+    #store.visible { display: block; }
+
+    .store-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .store-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+
+    .store-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── FILTERS ─── */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-chip:hover { border-color: var(--ink); color: var(--ink); }
+    .filter-chip.active { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+
+    /* ─── PRODUCT GRID ─── */
+    #product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      padding: 2rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      animation: fadeUp 0.4s ease both;
+    }
+    .product-card:hover { background: var(--surface); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .product-image {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: var(--rust);
+      color: #0f1410;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+    }
+
+    .product-category {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+
+    .product-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .product-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+
+    .product-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    /* ─── ADMIN PANEL ─── */
+    #admin-panel {
+      margin: 3rem 3rem 0;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      display: none;
+    }
+    #admin-panel.visible { display: block; }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .admin-title::before {
+      content: '⬡';
+      color: var(--rust);
+    }
+
+    .admin-form {
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--rust);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--muted);
+    }
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--ink);
+    }
+
+    /* ─── MODAL ─── */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    #modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      max-width: 560px;
+      width: 92%;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 2rem 2rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--muted);
+      line-height: 1;
+      padding: 0.2rem;
+    }
+    .modal-close:hover { color: var(--ink); }
+
+    .modal-body { padding: 1.5rem 2rem 2rem; }
+
+    .modal-emoji { font-size: 4rem; margin-bottom: 1rem; display: block; }
+    .modal-category { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rust); margin-bottom: 0.5rem; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .modal-desc { color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+    .modal-price { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; margin-bottom: 1.5rem; }
+
+    /* ─── TOAST ─── */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0.9rem 1.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      z-index: 600;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      margin-top: 6rem;
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-logo { font-family: 'Playfair Display', serif; font-weight: 900; }
+    .footer-copy { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.06em; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      header { padding: 1rem 1.5rem; }
+      #hero { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .hero-text { padding: 3rem 1.5rem; }
+      #store { padding: 2rem 1.5rem; }
+      .admin-form { grid-template-columns: 1fr; }
+      #admin-panel { margin: 2rem 1.5rem 0; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="#" class="logo">VAULT<span>ED</span></a>
+    <nav>
+      <a href="#store">Shop</a>
+      <a href="#" id="admin-toggle-link" style="display:none">Admin</a>
+    </nav>
+    <div id="auth-area">
+      <div id="google-signin-btn"></div>
+      <div id="user-info" style="display:none" class="user-chip">
+        <img id="user-avatar" src="" alt="" />
+        <span id="user-name"></span>
+        <button class="btn btn-sm" id="signout-btn">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-text">
+      <p class="hero-tag">— Est. 2024 · Curated Digital Goods</p>
+      <h1 class="hero-title">Your<br><em>store,</em><br>your rules.</h1>
+      <p class="hero-sub">A personal storefront for the things you love to sell. Sign in with Google to browse and manage your products.</p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="#store" class="btn btn-primary">Browse Products</a>
+        <a href="#" class="btn" id="hero-signin">Sign In to Manage →</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-grid-bg"></div>
+      <div class="hero-circle"></div>
+      <div class="hero-label">SHOP</div>
+    </div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+  <div id="admin-panel">
+    <div class="admin-header">
+      <span class="admin-title">Add New Product</span>
+      <button class="btn btn-sm" id="admin-collapse">Collapse ↑</button>
+    </div>
+    <div class="admin-form">
+      <div class="form-group">
+        <label for="p-name">Product Name</label>
+        <input type="text" id="p-name" placeholder="e.g. Leather Journal" />
+      </div>
+      <div class="form-group">
+        <label for="p-price">Price (USD)</label>
+        <input type="number" id="p-price" placeholder="29.99" min="0" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label for="p-category">Category</label>
+        <select id="p-category">
+          <option value="Digital">Digital</option>
+          <option value="Physical">Physical</option>
+          <option value="Service">Service</option>
+          <option value="Bundle">Bundle</option>
+          <option value="Course">Course</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="p-emoji">Icon (emoji)</label>
+        <input type="text" id="p-emoji" placeholder="📦" maxlength="4" />
+      </div>
+      <div class="form-group full">
+        <label for="p-desc">Description</label>
+        <textarea id="p-desc" placeholder="Describe your product..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="p-badge">Badge (optional)</label>
+        <input type="text" id="p-badge" placeholder="e.g. NEW, HOT, SALE" maxlength="10" />
+      </div>
+      <div class="form-actions">
+        <button class="btn" id="clear-form-btn">Clear</button>
+        <button class="btn btn-primary" id="add-product-btn">Add Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORE SECTION -->
+  <section id="store">
+    <div class="store-header">
+      <div>
+        <h2 class="store-title">The Collection</h2>
+        <p class="store-count" id="product-count">— products</p>
+      </div>
+      <div class="filters" id="filters-bar"></div>
+    </div>
+    <div id="filter-chips" class="filters"></div>
+    <div id="product-grid"></div>
+  </section>
+
+  <!-- LOGIN GATE (when no products & not logged in) -->
+  <div id="login-gate">
+    <h2 class="gate-title">Sign in to continue</h2>
+    <p class="gate-sub">Use your Google account to manage and view your store.</p>
+    <div id="gate-signin-btn"></div>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div></div>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <span class="modal-emoji" id="modal-emoji"></span>
+        <p class="modal-category" id="modal-category"></p>
+        <h2 class="modal-title" id="modal-title"></h2>
+        <p class="modal-desc" id="modal-desc"></p>
+        <p class="modal-price" id="modal-price"></p>
+        <button class="btn btn-primary" style="width:100%">Add to Cart (Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">VAULTED</span>
+    <span class="footer-copy">© 2024 — Your Personal Store · Powered by Google Auth</span>
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- TypeScript compiled output -->
+  <script src="src/app.js"></script>
+</body>
+</html>
